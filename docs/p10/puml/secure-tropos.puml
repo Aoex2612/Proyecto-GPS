@@ -1,0 +1,62 @@
+@startuml
+left to right direction
+
+actor "Programador" as Programador <<Agent>>
+actor "Revisor de Código" as Revisor_de_Codigo <<Agent>>
+actor "Maintainer del repositorio" as Maintainer_del_repositorio <<Agent>>
+actor "GitHub Action" as GitHub_Action <<Agent>>
+actor "Plataforma GitHub" as Plataforma_GitHub <<Agent>>
+actor "Desarrollador malicioso" as Desarrollador_malicioso <<Malicious Agent>> #FFCCCC
+
+usecase (Consultar procedencia\nIA/Humano mediante tráilers Git\ny API) as Consultar_procedencia <<Goal>> #FFD700
+usecase (Mostrar métricas (% IA, líneas\npendientes y avisos) en\ncomentario Markdown) as Mostrar_metricas <<Goal>> #FFD700
+usecase (Bloquear el merge mediante Status Check\nsi hay código IA sin revisar) as Bloquear_merge <<Goal>> #FFD700
+usecase (Proteger la confidencialidad del\nGITHUB_TOKEN) as Proteger_token <<Goal>> #FFD700
+usecase (Garantizar disponibilidad y legibilidad ante\ndiffs masivos) as Garantizar_disponibilidad <<Goal>> #FFD700
+
+usecase (Falsificar u ocultar\nmetadatos Git para rebajar\nel % de IA) as Falsificar_metadatos <<Malicious Goal>> #FF8080
+usecase (Inyectar Markdown o enlaces maliciosos en el\ncomentario de la PR) as Inyectar_markdown <<Malicious Goal>> #FF8080
+usecase (Saltarse el Status Check provocando errores\no autoaprobando la checklist) as Saltarse_check <<Malicious Goal>> #FF8080
+usecase (Exfiltrar el GITHUB_TOKEN a través de logs o\navisos en la PR) as Exfiltrar_token <<Malicious Goal>> #FF8080
+usecase (Saturar la Action con diffs masivos para\nprovocar fallo o truncado) as Saturar_action <<Malicious Goal>> #FF8080
+
+usecase (Validar tráilers Git contra lista de agentes IA y\nautor real en API) as Validar_trailers <<Mitigation Measure>> #90EE90
+usecase (Sanitizar y escapar Markdown/HTML en rutas,\ncommits y avisos) as Sanitizar_markdown <<Mitigation Measure>> #90EE90
+usecase (Aplicar política Fail-Closed y verificar rol\nde revisor autorizado) as Politica_fail_closed <<Mitigation Measure>> #90EE90
+usecase (Usar mínimo privilegio en GITHUB_TOKEN y no\nexponer/enmascarar secretos en salidas) as Minimo_privilegio <<Mitigation Measure>> #90EE90
+usecase (Acotar paginación y truncar comentario\n(<65.536 chars) manteniendo bloqueo) as Acotar_paginacion <<Mitigation Measure>> #90EE90
+
+' Asociaciones de actores legítimos
+Programador -- Consultar_procedencia
+Revisor_de_Codigo -- Consultar_procedencia
+Revisor_de_Codigo -- Mostrar_metricas
+Revisor_de_Codigo -- Bloquear_merge
+Maintainer_del_repositorio -- Proteger_token
+GitHub_Action -- Garantizar_disponibilidad
+Plataforma_GitHub -- Garantizar_disponibilidad
+
+' Contribución entre objetivos
+Consultar_procedencia -[#00AA00]-> Mostrar_metricas : <<+>>
+
+' Asociaciones del actor malicioso
+Desarrollador_malicioso -- Falsificar_metadatos
+Desarrollador_malicioso -- Inyectar_markdown
+Desarrollador_malicioso -- Saltarse_check
+Desarrollador_malicioso -- Exfiltrar_token
+Desarrollador_malicioso -- Saturar_action
+
+' Amenazas (<<threatens>>)
+Falsificar_metadatos -[#FF0000]-> Consultar_procedencia : <<threatens>>
+Falsificar_metadatos -[#FF0000]-> Mostrar_metricas : <<threatens>>
+Inyectar_markdown -[#FF0000]-> Mostrar_metricas : <<threatens>>
+Saltarse_check -[#FF0000]-> Bloquear_merge : <<threatens>>
+Exfiltrar_token -[#FF0000]-> Proteger_token : <<threatens>>
+Saturar_action -[#FF0000]-> Garantizar_disponibilidad : <<threatens>>
+
+' Mitigaciones (<<mitigates>>)
+Validar_trailers -[#00AA00]-> Falsificar_metadatos : <<mitigates>>
+Sanitizar_markdown -[#00AA00]-> Inyectar_markdown : <<mitigates>>
+Politica_fail_closed -[#00AA00]-> Saltarse_check : <<mitigates>>
+Minimo_privilegio -[#00AA00]-> Exfiltrar_token : <<mitigates>>
+Acotar_paginacion -[#00AA00]-> Saturar_action : <<mitigates>>
+@enduml
