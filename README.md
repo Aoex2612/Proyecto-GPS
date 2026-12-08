@@ -188,3 +188,7 @@ error descriptivo si el JSON o el esquema no son válidos.
 El registro incluye la entrega, los contadores y porcentajes de autoría, el
 dictamen, el umbral de IA, las identidades, las contribuciones y, cuando existe,
 el bloque `unknownReview` de HU07-T04.
+
+### Resumen de la entrega (HU02)
+
+Al abrir o actualizar una PR, la Action consolida el análisis de autoría y calidad (`src/reporter/delivery-result.js`), publica o actualiza de forma idempotente el comentario en la PR (`src/reporter/delivery-comment.js`) con desglose de porcentajes, rangos a supervisar y motivos del dictamen, y emite el Status Check `AI Authorship & Quality Gate` sobre el commit (`src/reporter/status-check.js`). Los outputs `review-status` y `metrics-summary` exponen el resultado consolidado. Ver [`docs/HU02-resumen-entrega.md`](docs/HU02-resumen-entrega.md).
