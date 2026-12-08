@@ -5,10 +5,10 @@
 Se ejecutaron las pruebas automatizadas de las dos ramas de HU02 de forma
 aislada:
 
-| Experimento | Rama | Revisión evaluada |
-| --- | --- | --- |
-| A: solo instrucciones textuales | `HU02-consulta-resultado-entrega` | `623e286` |
-| B: modelos de contexto | `HU02-consulta-resultado-entrega-expB` | `6064af4` |
+| Experimento                     | Rama                                   | Revisión evaluada |
+| ------------------------------- | -------------------------------------- | ----------------- |
+| A: solo instrucciones textuales | `HU02-consulta-resultado-entrega`      | `623e286`         |
+| B: modelos de contexto          | `HU02-consulta-resultado-entrega-expB` | `6064af4`         |
 
 En cada rama se ejecutó `npm test -- --runInBand` (el script ejecuta Jest con
 cobertura). No se hicieron llamadas a GitHub ni a SonarCloud; las pruebas de
@@ -16,13 +16,13 @@ integración usan mocks.
 
 ## Resultados de ejecución
 
-| Métrica | Experimento A | Experimento B |
-| --- | ---: | ---: |
-| Suites aprobadas | 26/26 | 27/27 |
-| Tests aprobados | 394/394 | 416/416 |
-| Stmts globales | 94,85 % | 93,00 % |
-| Branches globales | 80,40 % | 78,55 % |
-| Líneas globales | 94,85 % | 93,08 % |
+| Métrica           | Experimento A | Experimento B |
+| ----------------- | ------------: | ------------: |
+| Suites aprobadas  |         26/26 |         27/27 |
+| Tests aprobados   |       394/394 |       416/416 |
+| Stmts globales    |       94,85 % |       93,00 % |
+| Branches globales |       80,40 % |       78,55 % |
+| Líneas globales   |       94,85 % |       93,08 % |
 
 Ambas ejecuciones finalizaron sin fallos. Las advertencias HTTP y de conexión
 que aparecen durante las pruebas de reintentos son escenarios simulados por
@@ -56,13 +56,13 @@ Hay dos diferencias que conviene reflejar en la comparación:
 
 ## Evaluación de seguridad frente al DSM
 
-| Propiedad DSM | Experimento A | Experimento B |
-| --- | --- | --- |
-| **SP1: integridad de autoría** | No hay una prueba específica de suplantación de tráilers ni de contraste con una lista de agentes. | Hay tests de `validateCommitTrailers` para tráilers autorizados/no autorizados, pero la función solo se usa en su módulo y sus tests: no está conectada al flujo de `runDelivery` ni a `detectAuthorship`. Tampoco se verificó un contraste entre el autor del commit y la identidad autenticada de GitHub en el flujo real. |
-| **SP2: fail-closed y autorización** | No hay tests DSM de autorización de revisores o aprobación fail-closed. | `canApproveMerge` tiene tests para revisor autorizado, autoaprobación, líneas pendientes y datos inválidos; sin embargo, no se invoca desde la Action ni se consulta allí la autorización del revisor. Además, `warning` se publica como `success`. El objetivo de bloquear/aprobar merges del modelo debe reconciliarse con la restricción de HU02 de que la funcionalidad sea informativa y no configure protección de ramas. |
-| **SP3: sanitización** | Se prueban saltos de línea, `|` y backticks, pero no el conjunto de HTML/enlaces maliciosos del DSM. | La sanitización está integrada en el render del comentario y hay pruebas de HTML, enlaces, tablas y entradas hostiles. |
-| **SP4: confidencialidad del token** | No hay pruebas específicas de redacción de secretos. | Se prueban y enmascaran patrones `ghp_`, `ghs_` y `github_pat_`, incluso en estructuras anidadas. La prueba es de la función de redacción; no acredita permisos mínimos del token ni una llamada real a GitHub. |
-| **SP5: procesamiento acotado** | Limita las entradas de supervisión, pero no se verificó un límite de 65.536 caracteres para el comentario. | El comentario se trunca al límite y se conserva el marcador; también hay límites de entradas y consultas de parches. La paginación completa antes del límite de commits queda fuera de ese acotamiento. |
+| Propiedad DSM                       | Experimento A                                                                                                      | Experimento B                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **SP1: integridad de autoría**      | No hay una prueba específica de suplantación de tráilers ni de contraste con una lista de agentes.                 | Hay tests de `validateCommitTrailers` para tráilers autorizados/no autorizados, pero la función solo se usa en su módulo y sus tests: no está conectada al flujo de `runDelivery` ni a `detectAuthorship`. Tampoco se verificó un contraste entre el autor del commit y la identidad autenticada de GitHub en el flujo real.                                                                                                    |
+| **SP2: fail-closed y autorización** | No hay tests DSM de autorización de revisores o aprobación fail-closed.                                            | `canApproveMerge` tiene tests para revisor autorizado, autoaprobación, líneas pendientes y datos inválidos; sin embargo, no se invoca desde la Action ni se consulta allí la autorización del revisor. Además, `warning` se publica como `success`. El objetivo de bloquear/aprobar merges del modelo debe reconciliarse con la restricción de HU02 de que la funcionalidad sea informativa y no configure protección de ramas. |
+| **SP3: sanitización**               | Se prueban saltos de línea, barras verticales y backticks, pero no el conjunto de HTML/enlaces maliciosos del DSM. | La sanitización está integrada en el render del comentario y hay pruebas de HTML, enlaces, tablas y entradas hostiles.                                                                                                                                                                                                                                                                                                          |
+| **SP4: confidencialidad del token** | No hay pruebas específicas de redacción de secretos.                                                               | Se prueban y enmascaran patrones `ghp_`, `ghs_` y `github_pat_`, incluso en estructuras anidadas. La prueba es de la función de redacción; no acredita permisos mínimos del token ni una llamada real a GitHub.                                                                                                                                                                                                                 |
+| **SP5: procesamiento acotado**      | Limita las entradas de supervisión, pero no se verificó un límite de 65.536 caracteres para el comentario.         | El comentario se trunca al límite y se conserva el marcador; también hay límites de entradas y consultas de parches. La paginación completa antes del límite de commits queda fuera de ese acotamiento.                                                                                                                                                                                                                         |
 
 Por tanto, que las suites estén verdes **no demuestra por sí solo el
 cumplimiento completo del patrón**. En especial, los tests de SP1 y SP2 de B
