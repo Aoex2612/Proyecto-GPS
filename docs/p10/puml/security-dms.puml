@@ -1,0 +1,86 @@
+@startuml
++class PRDeliveryGuardPattern <<security pattern>> {
+}
++class GitHubApiGateway <<external boundary>> {
+	+fetchPrDiffsAndCommits(prId)
+	+upsertPrComment(prId, markdown)
+	+updateStatusCheck(sha, state, summary)
+}
++class MarkdownCommentSanitizer <<sanitizer>> {
+	- MAX_COMMENT_LENGTH: int = 65536
+	+escapeMarkdownAndHtml(rawText): String
+	+truncateSafely(markdown, maxLen): String
+}
++class MergeGatePolicyEnforcer <<policy enforcement point>> {
+	+canApproveMerge(pendingAiLines, reviewerAuthz): boolean
+	+enforceFailClosed(error): StatusCheck
+}
++class TokenScopeAndRedactionGuard <<data protection>> {
+	+checkMinimalScopes(scopes): boolean
+	+redactSecrets(payload): String
+}
++class "SP1_AuthorshipIntegrity" <<security property>> {
+}
++class AuthorshipTrailerValidator <<security mechanism>> {
+	- aiAgentList: Set
+	+parseGitTrailers(commits)
+	+verifyAuthorAgainstApi(commit, aiAgentsList)
+}
++class "SP2_FailClosedAndAuthz" <<security property>> {
+}
++class "SP3_OutputSanitization" <<security property>> {
+}
++class "ST3_MarkdownInjectionTest" <<security test>> {
+}
++class "SP5_BoundedProcessing" <<security property>> {
+}
++class "ST2_FailClosedAndAuthzTest" <<security test>> {
+}
++class "ST4_TokenLeakageTest" <<security test>> {
+}
++class "ST5_MassiveDiffTruncationTest" <<security test>> {
+}
++class "SP4_TokenConfidentiality" <<security property>> {
+}
++class "ST1_TrailerSpoofingTest" <<security test>> {
+}
++class PRDeliveryController <<controller>> {
+	+executeDeliveryCheck(prContext, config)
+}
+
+note "Todo commit de la PR debe contrastar sus trailers Git con la lista configurada de agentes IA y el usuario real de la API." as note_R6BuqkWGAqACJw58
+note "Ante cualquier error de red/API, trailer corrupto o lineas IA sin revisar (pendingAiLines > 0), el Status Check debe quedar en failure; solo revisores humanos autorizados distintos del autor pueden marcar casillas [x]." as note_b_CeqkWGAqACJw7d
+note "Ninguna ruta de archivo, mensaje de commit o trailer puede insertarse en el comentario Markdown sin escapar caracteres especiales ni enlaces peligrosos." as note_EUheqkWGAqACJw8a
+note "El GITHUB_TOKEN debe operar con permisos minimos (contents: read, pull-requests: write, statuses: write) y cualquier patron de secreto (ghp_, ghs_, github_pat_) debe enmascararse en logs y mensajes." as note_fmNeqkWGAqACJw9N
+note "Si el comentario supera los 65.536 caracteres por diffs masivos, debe truncarse de forma controlada incluyendo un aviso y manteniendo el bloqueo del merge si queda codigo IA pendiente." as note_t8neqkWGAqACJw_g
+
+note_b_CeqkWGAqACJw7d .. SP2_FailClosedAndAuthz
+note_R6BuqkWGAqACJw58 .. SP1_AuthorshipIntegrity
+note_EUheqkWGAqACJw8a .. SP3_OutputSanitization
+note_fmNeqkWGAqACJw9N .. SP4_TokenConfidentiality
+note_t8neqkWGAqACJw_g .. SP5_BoundedProcessing
+
+PRDeliveryGuardPattern ..> AuthorshipTrailerValidator
+PRDeliveryGuardPattern ..> MergeGatePolicyEnforcer
+PRDeliveryGuardPattern ..> MarkdownCommentSanitizer
+PRDeliveryGuardPattern ..> TokenScopeAndRedactionGuard
+
+PRDeliveryController ..> AuthorshipTrailerValidator
+PRDeliveryController ..> MergeGatePolicyEnforcer
+PRDeliveryController ..> MarkdownCommentSanitizer
+PRDeliveryController ..> TokenScopeAndRedactionGuard
+PRDeliveryController ..> GitHubApiGateway
+
+AuthorshipTrailerValidator ..> SP1_AuthorshipIntegrity
+MergeGatePolicyEnforcer ..> SP2_FailClosedAndAuthz
+MarkdownCommentSanitizer ..> SP3_OutputSanitization
+TokenScopeAndRedactionGuard ..> SP4_TokenConfidentiality
+MarkdownCommentSanitizer ..> SP5_BoundedProcessing
+MergeGatePolicyEnforcer ..> SP5_BoundedProcessing
+
+ST1_TrailerSpoofingTest ..> SP1_AuthorshipIntegrity
+ST2_FailClosedAndAuthzTest ..> SP2_FailClosedAndAuthz
+ST3_MarkdownInjectionTest ..> SP3_OutputSanitization
+ST4_TokenLeakageTest ..> SP4_TokenConfidentiality
+ST5_MassiveDiffTruncationTest ..> SP5_BoundedProcessing
+@enduml
