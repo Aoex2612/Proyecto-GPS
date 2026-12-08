@@ -103,6 +103,30 @@ Get-Content ci-report.json
 El diseño completo, el catálogo de tareas y los timeouts están documentados en
 [`docs/HU01-T05-motor-ci.md`](docs/HU01-T05-motor-ci.md).
 
+### 8. Resumen de entrega y Status Check (HU02)
+
+En eventos `pull_request`, la Action publica (o actualiza de forma idempotente)
+un comentario con el desglose de autoría humana/IA/desconocida, el umbral de IA,
+el Quality Gate y las secciones que requieren supervisión. El mismo dictamen se
+publica como Status Check `AI Authorship & Quality Gate` sobre el commit de la
+PR. En `push` sin PR solo se publica el Status Check. El workflow debe conceder
+`pull-requests: write` y `statuses: write` además de `contents: read`.
+
+```yaml
+- uses: actions/checkout@v4
+- uses: ./
+  with:
+    github-token: ${{ secrets.GITHUB_TOKEN }}
+    threshold-ai: '50'
+    fail-on-threshold: 'true'
+```
+
+El estado consolidado se expone en `review-status` (`passed`, `warning` o
+`failed`) y el objeto completo en `metrics-summary`. La HU02 es informativa: no
+configura reglas de protección de ramas ni bloquea merges por sí misma. El
+formato, los estados y cómo desbloquear una PR se explican en
+[`docs/HU02-resumen-entrega.md`](docs/HU02-resumen-entrega.md).
+
 ---
 
 ## 🌳 Flujo de Trabajo en Git (GitFlow Simplificado)

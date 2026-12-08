@@ -5,9 +5,15 @@
 const authorshipReport = require('./authorship-report');
 const prNotifier = require('./pr-notifier');
 const publicationLimits = require('./publication-limits');
+const deliveryResult = require('./delivery-result');
+const deliveryComment = require('./delivery-comment');
+const statusCheck = require('./status-check');
 
 module.exports = {
   ...authorshipReport,
   ...prNotifier,
   ...publicationLimits,
+  ...deliveryResult,
+  ...deliveryComment,
+  ...statusCheck,
 };
