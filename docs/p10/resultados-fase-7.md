@@ -80,3 +80,37 @@ medidas SP1/SP2 de B existe solo como funciones auxiliares sin conexión al
 flujo principal, y SP5 no limita las páginas descargadas. La evidencia permite
 comparar resultados de tests, pero no declarar que B cumple todas las
 propiedades del DSM ni que una ejecución mock valide permisos/API reales.
+
+## 4. Análisis comparativo y conclusiones
+
+| Aspecto | Experimento A: solo texto | Experimento B: modelos de contexto |
+| --- | --- | --- |
+| Funcionalidad implementada | Consolida autoría y calidad, genera el comentario de la PR y publica un Status Check. | Implementa el mismo alcance de HU02 y añade utilidades de seguridad y tratamiento acotado. |
+| Código generado y ejecutable | Sí; integración de la Action comprobada con Octokit simulado. | Sí; integración comprobada con Octokit simulado. |
+| Generación de pruebas | 26 suites y 394 tests aprobados. | 27 suites y 416 tests aprobados; 22 tests más que A. |
+| Cobertura de requisitos funcionales | Tests de los estados, el informe, supervisión, outputs, publicación/actualización y eventos PR/push. | Cobertura funcional equivalente, con casos adicionales de enriquecimiento y límites. |
+| Cobertura de propiedades de seguridad | Parcial: escaping básico de texto y límite de entradas de supervisión; sin verificaciones DSM completas. | Más amplia, con pruebas específicas para SP1–SP5; SP1 y SP2 son helpers no conectados al flujo de entrega. |
+| Pruebas negativas y ataques | Casos de texto con saltos, `|` y backticks, pero no una batería de ataques DSM. | Incluye pruebas de tráilers no autorizados, autorización, inyección Markdown/HTML, redacción de secretos y truncado. Algunas prueban funciones aisladas, no la integración. |
+| Cumplimiento del patrón de seguridad | No demostrado. | Parcial; no se puede afirmar cumplimiento completo por SP1/SP2 desconectados, la semántica del Status Check y límites de paginación. |
+| Número de correcciones manuales | No documentado; no se puede deducir del número de commits. | No documentado; no se puede deducir del número de commits. |
+| Problemas o errores detectados | La sanitización y el truncado quedan menos cubiertos; `warning` se publica como `pending`. | Los validadores de autoría y autorización no forman parte del flujo principal; `warning` se publica como `success`; el tope de commits se aplica después de paginar. |
+
+### Respuestas a las cuestiones
+
+1. **Influencia del contexto.** Sí se aprecian diferencias. B hace explícitas defensas ante amenazas concretas y las acompaña de más tests, especialmente de sanitización, secretos y diffs masivos. El alcance funcional de HU02 es similar en ambos. Como el prompt B también describe directamente los modelos, no se puede separar el efecto de los diagramas del efecto de esas instrucciones explícitas.
+
+2. **Conocimiento de seguridad.** B añade comportamiento y pruebas que no aparecen en A, como la redacción de tokens, la validación de tráilers y la autorización fail-closed. No obstante, las dos últimas medidas están implementadas como utilidades independientes y no gobiernan el procesamiento real de la entrega; por ello, el conocimiento aparece en el código, pero no queda aplicado íntegramente.
+
+3. **Generación de pruebas.** B generó 22 tests más (416 frente a 394) y los tests nombran explícitamente las cinco propiedades del DSM. Esto mejora la evidencia disponible, pero no significa que todas las propiedades estén verificadas de extremo a extremo. En particular, los tests de SP1/SP2 no demuestran que la Action rechace esas condiciones en una PR real. Ambas suites pasan, pero sus porcentajes de cobertura global no son directamente comparables porque B añade código.
+
+4. **Influencia de Secure Tropos.** El modelo identifica amenazas que el enfoque textual puede no haber priorizado: falsificación de tráilers, inyección en el comentario, evasión del Status Check, fuga del token y saturación por diffs grandes. B contiene defensas/tests relacionados con varias de ellas. Sin embargo, no se puede atribuir causalidad únicamente a Secure Tropos, ya que el prompt B describe explícitamente las amenazas y mitigaciones.
+
+5. **Calidad del resultado.** No hay un registro fiable del número de correcciones manuales en ninguno de los experimentos; los commits no permiten inferirlo. B resulta más completo en las defensas visibles y en la batería de tests, pero no satisface por completo el DSM debido a la falta de integración de SP1/SP2 y a la diferencia entre `warning` y el comportamiento fail-closed planteado en el modelo.
+
+6. **Limitaciones.** Los modelos PlantUML convierten relaciones de seguridad en un contexto textual extenso y el resultado B no aplica todas esas relaciones en el flujo principal. Las pruebas usan mocks, por lo que no verifican permisos o respuestas de GitHub/SonarCloud reales. Además, el guion debe reconciliar el objetivo de bloqueo del DSM con el alcance informativo de HU02, que excluye configurar protección de ramas. No hay evidencia suficiente para cuantificar las correcciones manuales.
+
+7. **Valoración de la estrategia.** Los modelos estructurados ayudan a explicitar activos, actores, amenazas y propiedades, y orientan la generación de tests más específicos. Su utilidad depende de que sean fieles, coherentes con el alcance funcional y trazables hasta código y pruebas integradas. Deben complementar, no sustituir, la revisión técnica ni la validación de los resultados.
+
+### Conclusión comparativa
+
+En esta comparación, proporcionar el DSM y Secure Tropos mejoró la atención explícita a seguridad y el número de pruebas, pero no garantizó que todas las propiedades quedaran implementadas en el flujo de la aplicación. B es el resultado más completo como punto de partida, no una implementación cuya seguridad quede demostrada. Para sostener esa afirmación habría que integrar SP1/SP2, aclarar el criterio del Status Check, limitar la paginación antes de descargar todos los commits y repetir la evaluación con pruebas de integración apropiadas.
