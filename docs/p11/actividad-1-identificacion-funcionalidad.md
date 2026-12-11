@@ -39,34 +39,34 @@ sustituir el dictamen calculado por el evaluador.
 
 ## Servicio seleccionado
 
-Se propone la **API de OpenAI**, inicialmente con el modelo
-**`gpt-4.1-mini`** y una llamada REST HTTPS a la API de generación de respuestas.
-La integración usará `fetch` disponible en Node.js 20, evitando añadir
-dependencias. El modelo pequeño se ajusta a una tarea acotada de generación de
-texto, donde se priorizan latencia y coste frente a capacidades de razonamiento
-complejo. La disponibilidad del modelo y las condiciones/precios vigentes se
-confirmarán al estudiar la API en la Actividad 2.
+Se propone la **Gemini Developer API**, inicialmente con el modelo
+**`gemini-3.5-flash-lite`** y una llamada REST HTTPS al endpoint de la API de
+generación de respuestas. La integración usará `fetch` disponible en Node.js 20,
+evitando añadir dependencias. El modelo ligero se ajusta a una tarea acotada de
+generación de texto, donde se priorizan latencia y coste frente a capacidades de
+razonamiento complejo. La disponibilidad del modelo, las cuotas vigentes y las
+condiciones/precios se confirmarán al estudiar la API en la Actividad 2.
 
-La clave se proporcionará mediante la variable de entorno `OPENAI_API_KEY`,
+La clave se proporcionará mediante la variable de entorno `GEMINI_API_KEY`,
 configurada como secreto de GitHub Actions. Nunca se almacenará en el
 repositorio ni se incluirá en logs o en el prompt.
 
 ## Criterios de selección
 
-| Criterio            | Valoración para esta funcionalidad                                                                                                                                                                          |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Capacidad necesaria | Generación de un resumen breve a partir de métricas estructuradas.                                                                                                                                          |
-| Calidad esperada    | Texto claro y fiel a los resultados; no se necesita generar código ni tomar decisiones.                                                                                                                     |
-| API e integración   | API REST HTTPS, JSON y autenticación mediante clave; integrable desde Node 20 sin librerías adicionales.                                                                                                    |
-| Coste y límites     | El resumen usa poco contexto y una salida corta. El coste y las cuotas exactas se comprobarán en la Actividad 2; se mantendrán límites de entrada y salida.                                                 |
-| Privacidad          | Solo se transmitirán métricas agregadas y motivos filtrados. No se enviará código ni información identificativa. Se revisarán las condiciones de tratamiento del proveedor antes de activar la integración. |
-| Control de salida   | Se solicitará texto plano, en español y con un máximo de 80 palabras. La aplicación comprobará que la respuesta no esté vacía y limitará su longitud antes de guardarla.                                    |
+| Criterio            | Valoración para esta funcionalidad                                                                                                                                                                                |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Capacidad necesaria | Generación de un resumen breve a partir de métricas estructuradas.                                                                                                                                                |
+| Calidad esperada    | Texto claro y fiel a los resultados; no se necesita generar código ni tomar decisiones.                                                                                                                           |
+| API e integración   | API REST HTTPS, JSON y autenticación mediante clave; integrable desde Node 20 sin librerías adicionales.                                                                                                          |
+| Coste y límites     | El resumen usa poco contexto y una salida corta. El coste y las cuotas exactas se comprobarán en la Actividad 2; se mantendrán límites de entrada y salida.                                                       |
+| Privacidad          | Solo se transmitirán métricas agregadas y motivos filtrados. No se enviará código ni información identificativa. Se revisará la condición gratuita de uso de datos del proveedor antes de activar la integración. |
+| Control de salida   | Se solicitará texto plano, en español y con un máximo de 80 palabras. La aplicación comprobará que la respuesta no esté vacía y limitará su longitud antes de guardarla.                                          |
 
 ## Esquema de funcionamiento
 
 ```text
 SonarCloud → informe de calidad existente → selección de métricas agregadas
-           → API de OpenAI → resumen en español → campo aiSummary del informe
+           → Gemini Developer API → resumen en español → campo aiSummary del informe
 ```
 
 La comunicación con el proveedor es opcional: un error, timeout o respuesta
