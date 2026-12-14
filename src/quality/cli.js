@@ -11,11 +11,14 @@
  *   SONAR_TOKEN, SONAR_HOST_URL, SONAR_PROJECT_KEY, SONAR_MIN_COVERAGE,
  *   SONAR_MAX_COMPLEXITY, SONAR_MAX_DUPLICATION, SONAR_QUALITY_GATE_REQUIRED,
  *   SONAR_FAIL_ON_QUALITY_GATE y SONAR_REPORT_PATH.
+ *   Opcionales para el resumen: AI_API_KEY (o GEMINI_API_KEY), AI_BASE_URL,
+ *   AI_MODEL, AI_PROMPT_VERSION.
  */
 
 const fs = require('fs/promises');
 const path = require('path');
 const { analyzeQuality } = require('./index');
+const { summarizeQualityReport } = require('./ai-summary');
 
 /**
  * Convierte un valor de entorno en número.
@@ -66,12 +69,43 @@ function buildConfigFromEnv(env = process.env) {
 }
 
 /**
+ * Añade `aiSummary` al reporte si hay clave configurada. Un fallo de IA deja
+ * el reporte intacto: nunca cambia `status` ni `qualityGate`.
+ * @param {object} report
+ * @param {object} env
+ * @param {object} deps
+ * @param {Function} deps.summarizeImpl
+ * @param {object} deps.logger
+ * @returns {Promise<object>}
+ */
+async function attachAiSummary(report, env, { summarizeImpl, logger }) {
+  const apiKey = env.AI_API_KEY || env.GEMINI_API_KEY;
+  if (!apiKey || report.status === 'skipped') {
+    return report;
+  }
+  try {
+    const result = await summarizeImpl(report, {
+      apiKey,
+      model: env.AI_MODEL,
+      baseURL: env.AI_BASE_URL,
+      promptVersion: env.AI_PROMPT_VERSION,
+    });
+    return { ...report, aiSummary: result.summary };
+  } catch (error) {
+    logger.warn(`[sonar] Sin resumen de IA: ${error.message}`);
+    return report;
+  }
+}
+
+/**
  * Ejecuta el análisis y escribe el reporte en disco.
  * @param {object} [options]
  * @param {object} [options.env]
  * @param {string} [options.cwd]
  * @param {Function} [options.fetchImpl]
  * @param {Function} [options.writeFileImpl]
+ * @param {Function} [options.summarizeImpl]
+ * @param {object} [options.logger]
  * @returns {Promise<{report: object, reportPath: string, exitCode: number}>}
  */
 async function runCli({
@@ -79,9 +113,13 @@ async function runCli({
   cwd = process.cwd(),
   fetchImpl,
   writeFileImpl = fs.writeFile,
+  summarizeImpl = summarizeQualityReport,
+  // eslint-disable-next-line no-console
+  logger = console,
 } = {}) {
   const config = buildConfigFromEnv(env);
-  const report = await analyzeQuality({ ...config, fetchImpl });
+  const baseReport = await analyzeQuality({ ...config, fetchImpl });
+  const report = await attachAiSummary(baseReport, env, { summarizeImpl, logger });
   const reportPath = path.resolve(cwd, env.SONAR_REPORT_PATH || 'quality-report.json');
 
   await writeFileImpl(reportPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
@@ -102,6 +140,10 @@ async function main() {
       // eslint-disable-next-line no-console
       console.log(`[sonar] - ${reason}`);
     }
+    if (report.aiSummary) {
+      // eslint-disable-next-line no-console
+      console.log(`[sonar] Resumen IA: ${report.aiSummary}`);
+    }
     process.exitCode = exitCode;
   } catch (error) {
     // eslint-disable-next-line no-console
@@ -114,4 +156,4 @@ if (require.main === module) {
   void main();
 }
 
-module.exports = { buildConfigFromEnv, parseBoolean, parseNumber, runCli };
+module.exports = { attachAiSummary, buildConfigFromEnv, parseBoolean, parseNumber, runCli };

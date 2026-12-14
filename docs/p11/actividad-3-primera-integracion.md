@@ -37,11 +37,11 @@ La integración se apoya en `src/quality/index.js` y `src/quality/cli.js` añadi
 
 ## Pruebas mínimas
 
-Se validarán mediante tests unitarios con Jest (`tests/quality/ai-summary.test.js`, inyectando cliente/`fetch` mockeado) más una ejecución real en local contra el endpoint configurado:
+Se validaron mediante tests unitarios con Jest (`tests/quality/ai-summary.test.js`, inyectando un cliente `openai` simulado) más cuatro llamadas reales al endpoint configurado, registradas en `docs/p11/resultados-comparacion.json`:
 
-| Prueba                | Qué se comprueba                                                                                            | Caso de prueba previsto                                                                             | Estado    |
+| Prueba                | Qué se comprueba                                                                                            | Caso de prueba previsto                                                                             | Evidencia |
 | --------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------- |
-| Petición válida       | El servicio recibe la petición y devuelve un resumen válido.                                                | Mock de `chat.completions.create` con `choices[0].message.content` + 1 llamada real con API key.    | Pendiente |
-| Respuesta inesperada  | La aplicación gestiona respuestas vacías o con estructura distinta sin fallar.                              | Respuesta `null`/`{}`, `choices: []`, `message.content` vacío o `finish_reason` anómalo.            | Pendiente |
-| Error de comunicación | La aplicación gestiona errores HTTP, indisponibilidad o timeout sin romper el informe ni filtrar la clave.  | `APIError` (`401`, `429`, `500`/`503`), error de red y `APIConnectionTimeoutError`.                 | Pendiente |
-| Entrada no válida     | El sistema responde de forma controlada ante datos incompletos o incorrectos sin lanzar peticiones vacías. | Reporte `null`, objeto vacío `{}` o estado `skipped`.                                               | Pendiente |
+| Petición válida       | El servicio recibe la petición y devuelve un resumen válido.                                                | Mock de `chat.completions.create` con `choices[0].message.content` + 1 llamada real con API key.    | Mock + 4 llamadas reales |
+| Respuesta inesperada  | La aplicación gestiona respuestas vacías o con estructura distinta sin fallar.                              | Respuesta `null`/`{}`, `choices: []`, `message.content` vacío o `finish_reason` anómalo.            | Tests de `{}` y contenido vacío |
+| Error de comunicación | La aplicación gestiona errores HTTP, indisponibilidad o timeout sin romper el informe ni filtrar la clave.  | `APIError` (`401`, `429`, `500`/`503`), error de red y `APIConnectionTimeoutError`.                 | Test de error 401 con redacción de la clave |
+| Entrada no válida     | El sistema responde de forma controlada ante datos incompletos o incorrectos sin lanzar peticiones vacías. | Reporte `null`, objeto vacío `{}` o estado `skipped`.                                               | Tests de `null`, sin métricas y `skipped` (sin llamada) |

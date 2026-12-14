@@ -128,5 +128,53 @@ describe('HU01-T4 - CLI del reporte de calidad', () => {
       expect(result.report.status).toBe('skipped');
       expect(result.exitCode).toBe(0);
     });
+
+    test('añade aiSummary al reporte cuando hay clave y la IA responde', async () => {
+      const writeFileImpl = jest.fn().mockResolvedValue(undefined);
+      const summarizeImpl = jest.fn().mockResolvedValue({ summary: 'Resumen de prueba.' });
+      const result = await runCli({
+        env: baseEnv({ GEMINI_API_KEY: 'test-key' }),
+        cwd: process.cwd(),
+        fetchImpl: sonarFetch({ measures: GOOD_MEASURES }),
+        writeFileImpl,
+        summarizeImpl,
+        logger: { warn: jest.fn() },
+      });
+
+      expect(summarizeImpl).toHaveBeenCalledTimes(1);
+      expect(result.report.aiSummary).toBe('Resumen de prueba.');
+      expect(JSON.parse(writeFileImpl.mock.calls[0][1]).aiSummary).toBe('Resumen de prueba.');
+    });
+
+    test('si la IA falla, el reporte se genera igual y sin aiSummary', async () => {
+      const writeFileImpl = jest.fn().mockResolvedValue(undefined);
+      const logger = { warn: jest.fn() };
+      const result = await runCli({
+        env: baseEnv({ AI_API_KEY: 'test-key' }),
+        cwd: process.cwd(),
+        fetchImpl: sonarFetch({ measures: GOOD_MEASURES }),
+        writeFileImpl,
+        summarizeImpl: jest.fn().mockRejectedValue(new Error('timeout')),
+        logger,
+      });
+
+      expect(result.report.status).toBe('passed');
+      expect(result.report.aiSummary).toBeUndefined();
+      expect(logger.warn).toHaveBeenCalled();
+      expect(writeFileImpl).toHaveBeenCalledTimes(1);
+    });
+
+    test('sin clave de IA no se realiza ninguna llamada', async () => {
+      const summarizeImpl = jest.fn();
+      await runCli({
+        env: baseEnv(),
+        cwd: process.cwd(),
+        fetchImpl: sonarFetch({ measures: GOOD_MEASURES }),
+        writeFileImpl: jest.fn().mockResolvedValue(undefined),
+        summarizeImpl,
+      });
+
+      expect(summarizeImpl).not.toHaveBeenCalled();
+    });
   });
 });
