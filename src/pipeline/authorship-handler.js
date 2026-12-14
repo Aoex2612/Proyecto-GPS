@@ -108,6 +108,38 @@ async function loadPushCommits(client, { owner, repo, sha }) {
 }
 
 /**
+ * Enriquece los commits con `files` (additions y patch) usando `repos.getCommit`
+ * cuando el endpoint de listado no los incluye (comportamiento estándar de la
+ * API REST de GitHub en `pulls.listCommits` y `repos.listCommits`).
+ *
+ * @param {object} client
+ * @param {{ owner: string, repo: string }} target
+ * @param {Array<object>} commits
+ * @returns {Promise<Array<object>>}
+ */
+async function enrichCommitsWithFiles(client, { owner, repo }, commits) {
+  const getCommit = client?.rest?.repos?.getCommit;
+  if (typeof getCommit !== 'function' || !Array.isArray(commits) || commits.length === 0) {
+    return commits;
+  }
+
+  return Promise.all(
+    commits.map(async (commit) => {
+      if (!commit?.sha || (Array.isArray(commit.files) && commit.files.length > 0)) {
+        return commit;
+      }
+      try {
+        const detail = await getCommit({ owner, repo, ref: commit.sha });
+        const files = detail?.data?.files;
+        return Array.isArray(files) ? { ...commit, files } : commit;
+      } catch {
+        return commit;
+      }
+    }),
+  );
+}
+
+/**
  * Carga los commits de la entrega según su tipo (PR o push).
  * @param {object} client
  * @param {object} delivery
@@ -118,16 +150,18 @@ async function loadDeliveryCommits(client, delivery = {}, maxPages = DEFAULT_MAX
   const { owner, repo } = splitRepository(delivery.repository);
 
   if (delivery.pullRequest) {
-    return loadPullRequestCommits(client, {
+    const commits = await loadPullRequestCommits(client, {
       owner,
       repo,
       pullNumber: delivery.pullRequest,
       maxPages,
     });
+    return enrichCommitsWithFiles(client, { owner, repo }, commits);
   }
 
   if (delivery.commitSha) {
-    return loadPushCommits(client, { owner, repo, sha: delivery.commitSha });
+    const commits = await loadPushCommits(client, { owner, repo, sha: delivery.commitSha });
+    return enrichCommitsWithFiles(client, { owner, repo }, commits);
   }
 
   throw new Error(
@@ -167,6 +201,7 @@ module.exports = {
   DEFAULT_THRESHOLD_AI,
   PAGE_SIZE,
   splitRepository,
+  enrichCommitsWithFiles,
   loadPullRequestCommits,
   loadPushCommits,
   loadDeliveryCommits,

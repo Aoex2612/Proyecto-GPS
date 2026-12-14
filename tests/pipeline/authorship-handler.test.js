@@ -192,4 +192,38 @@ describe('HU01-T5 - Handler de autoría para el motor de CI', () => {
       handler({ delivery: { repository: 'owner/repo', pullRequest: 1 } }),
     ).rejects.toThrow('API no disponible');
   });
+
+  test('enriquece los commits con files usando repos.getCommit cuando está disponible', async () => {
+    const client = createFakeClient();
+    const commits = buildCommits(1);
+    const files = [{ filename: 'src/index.js', additions: 12, patch: '@@ -1 +1,12 @@' }];
+    client.rest.pulls.listCommits.mockResolvedValue({ data: commits });
+    client.rest.repos.getCommit = jest.fn().mockResolvedValue({ data: { files } });
+
+    const result = await loadDeliveryCommits(client, {
+      repository: 'owner/repo',
+      pullRequest: 42,
+    });
+
+    expect(client.rest.repos.getCommit).toHaveBeenCalledWith({
+      owner: 'owner',
+      repo: 'repo',
+      ref: 'sha-0',
+    });
+    expect(result[0].files).toEqual(files);
+  });
+
+  test('mantiene el commit original si repos.getCommit falla', async () => {
+    const client = createFakeClient();
+    const commits = buildCommits(1);
+    client.rest.pulls.listCommits.mockResolvedValue({ data: commits });
+    client.rest.repos.getCommit = jest.fn().mockRejectedValue(new Error('timeout'));
+
+    const result = await loadDeliveryCommits(client, {
+      repository: 'owner/repo',
+      pullRequest: 42,
+    });
+
+    expect(result).toEqual(commits);
+  });
 });
