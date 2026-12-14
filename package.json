@@ -10,6 +10,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"**/*.{js,json,md,yml,yaml}\"",
     "format:check": "prettier --check \"**/*.{js,json,md,yml,yaml}\"",
+    "compare:prompts": "node scripts/compare-prompts.js",
     "build": "ncc build src/index.js -o dist --source-map --license licenses.txt"
   },
   "keywords": [
@@ -22,7 +23,8 @@
   "license": "MIT",
   "dependencies": {
     "@actions/core": "^1.11.1",
-    "@actions/github": "^6.0.0"
+    "@actions/github": "^6.0.0",
+    "openai": "^7.74.0"
   },
   "devDependencies": {
     "@vercel/ncc": "^0.38.3",

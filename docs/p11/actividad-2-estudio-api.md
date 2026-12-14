@@ -39,7 +39,7 @@ Para una llamada síncrona de Chat Completions, los campos relevantes son:
 | ------------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `model`      | Sí          | Identificador del modelo; por defecto `gemini-3.5-flash-lite`.                                                                                                         |
 | `messages`   | Sí          | Lista de mensajes con rol: `system` (instrucción estable: español, máximo 80 palabras, sin inventar ni cambiar el Quality Gate) y `user` (métricas agregadas).         |
-| `max_tokens` | No          | Limita el tamaño máximo de la salida generada (se propone `256`; además la aplicación comprobará el límite de 80 palabras).                                            |
+| `max_tokens` | No          | Limita el tamaño máximo de la salida generada (se propone `256`; además la aplicación calculará el número de palabras para comprobar el límite de 80).                  |
 | `stream`     | No          | `false` devuelve una respuesta JSON completa; `true` transmite eventos SSE. Se fija a `false`.                                                                         |
 
 Ejemplo ilustrativo de la petición HTTP generada por el SDK (sin clave real):
@@ -96,7 +96,7 @@ La llamada no streaming devuelve un objeto JSON estándar `chat.completion`. El 
 }
 ```
 
-La aplicación debe comprobar que la respuesta HTTP sea correcta, que `choices[0].message.content` sea texto no vacío y revisar `finish_reason` antes de añadir `aiSummary` al informe. Un HTTP `200` confirma el éxito de la comunicación, pero no la veracidad ni la adecuación del resumen. Si el proveedor falla, el informe de calidad debe seguir generándose y conservar intacto su Quality Gate.
+La aplicación comprueba que la respuesta HTTP sea correcta y que `choices[0].message.content` sea texto no vacío; el módulo devuelve `finish_reason` junto al resumen para poder revisar si la generación se truncó. Un HTTP `200` confirma el éxito de la comunicación, pero no la veracidad ni la adecuación del resumen. Si el proveedor falla, el informe de calidad debe seguir generándose y conservar intacto su Quality Gate.
 
 ## 6. Códigos de error y limitaciones
 

@@ -26,7 +26,7 @@ La integración se apoya en `src/quality/index.js` y `src/quality/cli.js` añadi
    - `role: "system"`: instrucciones estables (español, máximo 80 palabras, usar solo los datos recibidos, no inventar ni alterar el Quality Gate).
    - `role: "user"`: resumen estructurado solo con métricas agregadas disponibles (`coverage`, `complexity`, `duplication`, `bugs`, `vulnerabilities`, `securityHotspots`), umbrales y motivos del dictamen, marcando las ausentes. No se envían `issues`, código, rutas ni tokens.
 3. **Llamada con el SDK `openai`:** crear `new OpenAI({ apiKey, baseURL, timeout, maxRetries })` y ejecutar `client.chat.completions.create({ model, messages, max_tokens: 256, stream: false })`.
-4. **Extracción y validación de la respuesta:** leer `response.choices?.[0]?.message?.content`, comprobar que es texto no vacío, revisar `finish_reason` y validar el límite de 80 palabras.
+4. **Extracción y validación de la respuesta:** leer `response.choices?.[0]?.message?.content`, comprobar que es texto no vacío y devolver `finish_reason` junto con el recuento de palabras (`wordCount`, `withinWordLimit`) para comprobar el límite de 80.
 5. **Visualización en la aplicación:** añadir `report.aiSummary` antes de escribir `quality-report.json` en `src/quality/cli.js` y mostrar el resumen por consola.
 
 ## Gestión segura de la clave API
@@ -37,11 +37,11 @@ La integración se apoya en `src/quality/index.js` y `src/quality/cli.js` añadi
 
 ## Pruebas mínimas
 
-Se validarán mediante tests unitarios con Jest (`tests/quality/ai-summary.test.js`, inyectando cliente/`fetch` mockeado) más una ejecución real en local contra el endpoint configurado:
+Se validaron mediante tests unitarios con Jest (`tests/quality/ai-summary.test.js`, inyectando un cliente `openai` simulado) más cuatro llamadas reales al endpoint configurado, registradas en `docs/p11/resultados-comparacion.json`:
 
-| Prueba                | Qué se comprueba                                                                                            | Caso de prueba previsto                                                                             | Estado    |
+| Prueba                | Qué se comprueba                                                                                            | Caso de prueba previsto                                                                             | Evidencia |
 | --------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------- |
-| Petición válida       | El servicio recibe la petición y devuelve un resumen válido.                                                | Mock de `chat.completions.create` con `choices[0].message.content` + 1 llamada real con API key.    | Pendiente |
-| Respuesta inesperada  | La aplicación gestiona respuestas vacías o con estructura distinta sin fallar.                              | Respuesta `null`/`{}`, `choices: []`, `message.content` vacío o `finish_reason` anómalo.            | Pendiente |
-| Error de comunicación | La aplicación gestiona errores HTTP, indisponibilidad o timeout sin romper el informe ni filtrar la clave.  | `APIError` (`401`, `429`, `500`/`503`), error de red y `APIConnectionTimeoutError`.                 | Pendiente |
-| Entrada no válida     | El sistema responde de forma controlada ante datos incompletos o incorrectos sin lanzar peticiones vacías. | Reporte `null`, objeto vacío `{}` o estado `skipped`.                                               | Pendiente |
+| Petición válida       | El servicio recibe la petición y devuelve un resumen válido.                                                | Mock de `chat.completions.create` con `choices[0].message.content` + 1 llamada real con API key.    | Mock + 4 llamadas reales |
+| Respuesta inesperada  | La aplicación gestiona respuestas vacías o con estructura distinta sin fallar.                              | Respuesta `null`/`{}`, `choices: []`, `message.content` vacío o `finish_reason` anómalo.            | Tests de `{}` y contenido vacío |
+| Error de comunicación | La aplicación gestiona errores HTTP, indisponibilidad o timeout sin romper el informe ni filtrar la clave.  | `APIError` (`401`, `429`, `500`/`503`), error de red y `APIConnectionTimeoutError`.                 | Test de error 401 con redacción de la clave |
+| Entrada no válida     | El sistema responde de forma controlada ante datos incompletos o incorrectos sin lanzar peticiones vacías. | Reporte `null`, objeto vacío `{}` o estado `skipped`.                                               | Tests de `null`, sin métricas y `skipped` (sin llamada) |
