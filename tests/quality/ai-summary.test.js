@@ -10,6 +10,7 @@ const {
   buildMessages,
   buildUserContext,
   countWords,
+  createOpenAIClient,
   summarizeQualityReport,
 } = require('../../src/quality/ai-summary');
 
@@ -54,6 +55,13 @@ describe('construcción del prompt y del contexto', () => {
     expect(context).toMatch(/motivos:/);
   });
 
+  test('el contexto incluye el umbral de complejidad cuando existe', () => {
+    const context = buildUserContext(
+      sampleReport({ metrics: { coverage: 90 }, thresholds: { maxComplexity: 20 } }),
+    );
+    expect(context).toMatch(/complejidad máxima 20/);
+  });
+
   test('no se filtran issues, rutas ni mensajes del informe', () => {
     const report = sampleReport({
       issues: [{ key: 'x', message: 'secreto', component: 'src/app.js', line: 10 }],
@@ -82,6 +90,17 @@ describe('validación de entrada', () => {
 
   test('assertValidReport rechaza valores nulos', () => {
     expect(() => assertValidReport(null)).toThrow(/no válido/);
+  });
+
+  test('assertValidReport exige status y qualityGate', () => {
+    expect(() => assertValidReport({ status: 'passed' })).toThrow(/status y qualityGate/);
+  });
+
+  test('una versión de prompt desconocida se rechaza', async () => {
+    expect(() => buildMessages(sampleReport(), 'desconocido')).toThrow(/desconocida/);
+    await expect(
+      summarizeQualityReport(sampleReport(), { promptVersion: 'desconocido', client: {} }),
+    ).rejects.toThrow(/desconocida/);
   });
 });
 
@@ -145,4 +164,14 @@ describe('llamada y extracción de la respuesta', () => {
 
 test('countWords ignora espacios repetidos', () => {
   expect(countWords('  uno   dos \n tres ')).toBe(3);
+});
+
+test('createOpenAIClient construye el cliente del SDK', () => {
+  const client = createOpenAIClient({
+    apiKey: 'test-key',
+    baseURL: 'https://example.test/v1',
+    timeout: 1000,
+    maxRetries: 0,
+  });
+  expect(client.chat.completions).toBeDefined();
 });

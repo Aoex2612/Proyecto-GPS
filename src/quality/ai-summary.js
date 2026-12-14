@@ -234,5 +234,6 @@ module.exports = {
   buildMessages,
   buildUserContext,
   countWords,
+  createOpenAIClient,
   summarizeQualityReport,
 };
