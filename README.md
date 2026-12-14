@@ -42,6 +42,15 @@ npm test
 npm run test:watch
 ```
 
+### Pruebas End-to-End (E2E) en GitHub Actions
+
+Para evitar ruido y consumo innecesario de minutos en las PRs diarias, el job `e2e` en [`.github/workflows/ci.yml`](.github/workflows/ci.yml) **solo se ejecuta bajo demanda**:
+
+1. Añade la etiqueta `run-e2e` a una Pull Request (por ejemplo, una PR en borrador o una rama de pruebas) para disparar la ejecución real con `uses: ./`.
+2. Tras `validate` y `quality` (que ya ejecuta el escaneo previo de SonarCloud si existe `SONAR_TOKEN`), el job `e2e` compila `dist/index.js`, lanza dos pasadas consecutivas de la Action y verifica los `outputs`, `metrics.json` y que el comentario de la PR se actualiza sin duplicarse.
+
+> **Orden obligatorio con SonarCloud (`sonar-enabled: 'true'`)**: la Action **consulta** las métricas de SonarCloud mediante su API, no ejecuta el escáner por sí misma. En cualquier workflow real se deben ejecutar antes `npm test` y `SonarSource/sonarqube-scan-action` (con `sonar.qualitygate.wait=true` en `sonar-project.properties`) y **después** esta Action.
+
 ### 4. Linters y formateo de código
 
 ```bash
@@ -143,7 +152,7 @@ Una tarea solo se considera **terminada** si cumple:
 
 ```text
 ├── .github/
-│   ├── workflows/ci.yml           # Pipeline: validate, quality y lifecycle
+│   ├── workflows/ci.yml           # Pipeline: validate, quality, lifecycle y e2e
 │   └── pull_request_template.md   # Plantilla de PR con checklist del DoD
 ├── src/
 │   ├── index.js                   # Entrypoint de la GitHub Action
