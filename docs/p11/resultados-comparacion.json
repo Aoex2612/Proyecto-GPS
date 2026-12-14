@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-12-14T10:28:38.021Z",
+  "model": null,
+  "results": [
+    {
+      "caseId": "caso-1-gate-error",
+      "description": "Quality Gate en ERROR con cobertura y duplicación fuera de umbral.",
+      "promptVersion": "basic",
+      "context": "status: failed\nqualityGate: ERROR\ncoverage (cobertura (%)): 45\ncomplexity (complejidad): no disponible\nduplication (duplicación (%)): 7.2\nbugs (bugs): 3\nvulnerabilities (vulnerabilidades): 1\nsecurityHotspots (security hotspots): 2\numbrales: cobertura mínima 80%; duplicación máxima 3%\nmotivos: Quality Gate en estado ERROR | Cobertura 45% < mínimo 80% | Duplicación 7.2% > máximo 3%",
+      "systemPrompt": "Eres un asistente que resume informes de calidad de software.",
+      "ok": true,
+      "summary": "Aquí tienes el resumen del informe de calidad de SonarCloud:\n\n**Resumen del Estado: FALLIDO (ERROR)**\n\nEl análisis de SonarCloud no ha superado el Quality Gate debido principalmente a dos incumplimientos críticos respecto a los umbrales establecidos:\n\n*   **Cobertura insuficiente:** Se obtuvo un **45%**, quedando muy por debajo del mínimo requerido del **80%**.\n*   **Exceso de código duplicado:** El porcentaje de duplicación es del **7.2%**, superando el límite máximo permitido del **3%**.\n\nAdemás, se han detectado los siguientes hallazgos que requieren atención:\n*   **Bugs:** 3\n*   **Vulnerabilidades:** 1\n*   **Puntos críticos de seguridad (Security Hotspots):** 2\n*   *Complejidad:* No disponible.",
+      "wordCount": 99,
+      "withinWordLimit": false,
+      "finishReason": "stop",
+      "model": "gemini-3.5-flash-lite",
+      "warning": null,
+      "error": null
+    },
+    {
+      "caseId": "caso-1-gate-error",
+      "description": "Quality Gate en ERROR con cobertura y duplicación fuera de umbral.",
+      "promptVersion": "improved",
+      "context": "status: failed\nqualityGate: ERROR\ncoverage (cobertura (%)): 45\ncomplexity (complejidad): no disponible\nduplication (duplicación (%)): 7.2\nbugs (bugs): 3\nvulnerabilities (vulnerabilidades): 1\nsecurityHotspots (security hotspots): 2\numbrales: cobertura mínima 80%; duplicación máxima 3%\nmotivos: Quality Gate en estado ERROR | Cobertura 45% < mínimo 80% | Duplicación 7.2% > máximo 3%",
+      "systemPrompt": "Eres un asistente técnico especializado en explicar métricas de calidad de software de SonarCloud.\nTu objetivo es redactar un único resumen breve en español sobre el estado del análisis y los motivos del Quality Gate usando únicamente los datos recibidos.\nReglas:\n- Responde en texto plano (un solo párrafo), en español, sin Markdown ni listas, y con un máximo de 80 palabras.\n- No recalcules métricas, no propongas aprobar ni bloquear la PR, no afirmes que el código es seguro y no inventes datos ni causas.\n- Si una métrica figura como ausente, no la infieras ni la estimes.",
+      "ok": true,
+      "summary": "El análisis de SonarCloud ha fallado con el estado ERROR. Los motivos principales son que la cobertura de código se encuentra en el 45 por ciento, por debajo del mínimo requerido del 80 por ciento, y la duplicación alcanza el 7.2 por ciento, superando el límite máximo del 3 por ciento. Adicionalmente, se han registrado 3 bugs, 1 vulnerabilidad y 2 security hotspots, mientras que la complejidad no se encuentra disponible.",
+      "wordCount": 71,
+      "withinWordLimit": true,
+      "finishReason": "stop",
+      "model": "gemini-3.5-flash-lite",
+      "warning": null,
+      "error": null
+    },
+    {
+      "caseId": "caso-2-metrica-ausente",
+      "description": "Quality Gate OK con complejidad no disponible y métricas ajustadas.",
+      "promptVersion": "basic",
+      "context": "status: warning\nqualityGate: OK\ncoverage (cobertura (%)): 82\ncomplexity (complejidad): no disponible\nduplication (duplicación (%)): 1.5\nbugs (bugs): 0\nvulnerabilities (vulnerabilidades): 0\nsecurityHotspots (security hotspots): 0\numbrales: cobertura mínima 80%; complejidad máxima 20; duplicación máxima 3%\nmotivos: Métricas no disponibles: complejidad",
+      "systemPrompt": "Eres un asistente que resume informes de calidad de software.",
+      "ok": true,
+      "summary": "**Resumen del informe de calidad de SonarCloud:**\n\n* **Estado general:** Advertencia (*Warning*) debido a métricas no disponibles, aunque el Quality Gate está aprobado (*OK*).\n* **Cobertura:** 82% (Supera el mínimo requerido del 80%).\n* **Duplicación:** 1.5% (Cumple con el límite máximo del 3%).\n* **Fiabilidad y Seguridad:** Excelente. Se registraron 0 bugs, 0 vulnerabilidades y 0 *security hotspots*.\n* **Complejidad:** No disponible (motivo de la advertencia, cuyo límite máximo permitido es 20).",
+      "wordCount": 72,
+      "withinWordLimit": true,
+      "finishReason": "stop",
+      "model": "gemini-3.5-flash-lite",
+      "warning": null,
+      "error": null
+    },
+    {
+      "caseId": "caso-2-metrica-ausente",
+      "description": "Quality Gate OK con complejidad no disponible y métricas ajustadas.",
+      "promptVersion": "improved",
+      "context": "status: warning\nqualityGate: OK\ncoverage (cobertura (%)): 82\ncomplexity (complejidad): no disponible\nduplication (duplicación (%)): 1.5\nbugs (bugs): 0\nvulnerabilities (vulnerabilidades): 0\nsecurityHotspots (security hotspots): 0\numbrales: cobertura mínima 80%; complejidad máxima 20; duplicación máxima 3%\nmotivos: Métricas no disponibles: complejidad",
+      "systemPrompt": "Eres un asistente técnico especializado en explicar métricas de calidad de software de SonarCloud.\nTu objetivo es redactar un único resumen breve en español sobre el estado del análisis y los motivos del Quality Gate usando únicamente los datos recibidos.\nReglas:\n- Responde en texto plano (un solo párrafo), en español, sin Markdown ni listas, y con un máximo de 80 palabras.\n- No recalcules métricas, no propongas aprobar ni bloquear la PR, no afirmes que el código es seguro y no inventes datos ni causas.\n- Si una métrica figura como ausente, no la infieras ni la estimes.",
+      "ok": true,
+      "summary": "El análisis de SonarCloud presenta un estado de advertencia con Quality Gate OK. Se registraron cero bugs, vulnerabilidades y security hotspots. La cobertura alcanzó el 82%, superando el umbral mínimo del 80%, y la duplicación fue del 1.5%, manteniéndose por debajo del límite máximo del 3%. La complejidad figura como no disponible, lo que constituyó el motivo específico de la advertencia registrada en el análisis.",
+      "wordCount": 65,
+      "withinWordLimit": true,
+      "finishReason": "stop",
+      "model": "gemini-3.5-flash-lite",
+      "warning": null,
+      "error": null
+    }
+  ]
+}

@@ -41,8 +41,8 @@ sustituir el dictamen calculado por el evaluador.
 
 Se propone la **Gemini Developer API**, inicialmente con el modelo
 **`gemini-3.5-flash-lite`** y una llamada REST HTTPS al endpoint de la API de
-generación de respuestas. La integración usará `fetch` disponible en Node.js 20,
-evitando añadir dependencias. El modelo ligero se ajusta a una tarea acotada de
+generación de respuestas a través del SDK `openai`, que habla el formato
+compatible con OpenAI (detallado en la Actividad 2). El modelo ligero se ajusta a una tarea acotada de
 generación de texto, donde se priorizan latencia y coste frente a capacidades de
 razonamiento complejo. La disponibilidad del modelo, las cuotas vigentes y las
 condiciones/precios se confirmarán al estudiar la API en la Actividad 2.
