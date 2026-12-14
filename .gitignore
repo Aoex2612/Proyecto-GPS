@@ -29,3 +29,4 @@ ci-report.json
 # dist/ se empaquetará con npm run build para las releases de la Action
 dist/
 opencode.json
+.env
