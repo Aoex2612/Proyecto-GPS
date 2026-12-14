@@ -47,9 +47,9 @@ generación de texto, donde se priorizan latencia y coste frente a capacidades d
 razonamiento complejo. La disponibilidad del modelo, las cuotas vigentes y las
 condiciones/precios se confirmarán al estudiar la API en la Actividad 2.
 
-La clave se proporcionará mediante la variable de entorno `GEMINI_API_KEY`,
-configurada como secreto de GitHub Actions. Nunca se almacenará en el
-repositorio ni se incluirá en logs o en el prompt.
+La clave se proporcionará mediante la variable de entorno `AI_API_KEY` (con
+respaldo en `GEMINI_API_KEY`), configurada como secreto de GitHub Actions. Nunca
+se almacenará en el repositorio ni se incluirá en logs o en el prompt.
 
 ## Criterios de selección
 
@@ -57,10 +57,10 @@ repositorio ni se incluirá en logs o en el prompt.
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Capacidad necesaria | Generación de un resumen breve a partir de métricas estructuradas.                                                                                                                                                |
 | Calidad esperada    | Texto claro y fiel a los resultados; no se necesita generar código ni tomar decisiones.                                                                                                                           |
-| API e integración   | API REST HTTPS, JSON y autenticación mediante clave; integrable desde Node 20 sin librerías adicionales.                                                                                                          |
+| API e integración   | API REST HTTPS, JSON y autenticación mediante clave; integrable desde Node.js mediante el SDK `openai`.                                                                                                           |
 | Coste y límites     | El resumen usa poco contexto y una salida corta. El coste y las cuotas exactas se comprobarán en la Actividad 2; se mantendrán límites de entrada y salida.                                                       |
 | Privacidad          | Solo se transmitirán métricas agregadas y motivos filtrados. No se enviará código ni información identificativa. Se revisará la condición gratuita de uso de datos del proveedor antes de activar la integración. |
-| Control de salida   | Se solicitará texto plano, en español y con un máximo de 80 palabras. La aplicación comprobará que la respuesta no esté vacía y limitará su longitud antes de guardarla.                                          |
+| Control de salida   | Se solicitará texto plano, en español y con un máximo de 80 palabras. La aplicación comprobará que la respuesta no esté vacía y calculará su longitud para verificar el límite; el límite se persigue mediante las instrucciones del prompt. |
 
 ## Esquema de funcionamiento
 

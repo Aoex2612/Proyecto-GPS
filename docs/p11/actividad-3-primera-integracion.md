@@ -26,7 +26,7 @@ La integración se apoya en `src/quality/index.js` y `src/quality/cli.js` añadi
    - `role: "system"`: instrucciones estables (español, máximo 80 palabras, usar solo los datos recibidos, no inventar ni alterar el Quality Gate).
    - `role: "user"`: resumen estructurado solo con métricas agregadas disponibles (`coverage`, `complexity`, `duplication`, `bugs`, `vulnerabilities`, `securityHotspots`), umbrales y motivos del dictamen, marcando las ausentes. No se envían `issues`, código, rutas ni tokens.
 3. **Llamada con el SDK `openai`:** crear `new OpenAI({ apiKey, baseURL, timeout, maxRetries })` y ejecutar `client.chat.completions.create({ model, messages, max_tokens: 256, stream: false })`.
-4. **Extracción y validación de la respuesta:** leer `response.choices?.[0]?.message?.content`, comprobar que es texto no vacío, revisar `finish_reason` y validar el límite de 80 palabras.
+4. **Extracción y validación de la respuesta:** leer `response.choices?.[0]?.message?.content`, comprobar que es texto no vacío y devolver `finish_reason` junto con el recuento de palabras (`wordCount`, `withinWordLimit`) para comprobar el límite de 80.
 5. **Visualización en la aplicación:** añadir `report.aiSummary` antes de escribir `quality-report.json` en `src/quality/cli.js` y mostrar el resumen por consola.
 
 ## Gestión segura de la clave API

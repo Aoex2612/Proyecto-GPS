@@ -99,6 +99,7 @@ jobs:
           SONAR_MIN_COVERAGE: '80'
           SONAR_MAX_DUPLICATION: '3'
           SONAR_FAIL_ON_QUALITY_GATE: 'true'
+          AI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node src/quality/cli.js
 
       - name: Upload quality report
