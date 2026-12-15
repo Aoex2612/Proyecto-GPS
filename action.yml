@@ -15,12 +15,63 @@ inputs:
     description: 'Indica si la Action debe fallar el status check si se supera el umbral'
     required: false
     default: 'true'
+  sonar-enabled:
+    description: 'Activa la consulta de calidad y complejidad en SonarCloud (requiere un escaneo previo)'
+    required: false
+    default: 'false'
+  sonar-token:
+    description: 'Token de SonarCloud (configurar como secreto, nunca en el repositorio)'
+    required: false
+  sonar-host-url:
+    description: 'URL del servidor SonarCloud'
+    required: false
+    default: 'https://sonarcloud.io'
+  sonar-project-key:
+    description: 'Project key de SonarCloud (por defecto owner_repo)'
+    required: false
+  sonar-min-coverage:
+    description: 'Cobertura mínima exigida en porcentaje'
+    required: false
+    default: '80'
+  sonar-max-complexity:
+    description: 'Complejidad ciclomática máxima (vacío = sin límite)'
+    required: false
+    default: ''
+  sonar-max-duplication:
+    description: 'Duplicación máxima permitida en porcentaje'
+    required: false
+    default: '3'
+  sonar-quality-gate-required:
+    description: 'Si el Quality Gate en estado ERROR bloquea la entrega'
+    required: false
+    default: 'true'
+  fail-on-quality-gate:
+    description: 'Si la Action debe fallar cuando el Quality Gate no se cumple'
+    required: false
+    default: 'true'
+  ai-api-key:
+    description: 'Clave API para el resumen IA opcional del informe de calidad (P11)'
+    required: false
+  ai-model:
+    description: 'Modelo a utilizar para el resumen IA opcional del informe de calidad'
+    required: false
+  ai-base-url:
+    description: 'URL base compatible con OpenAI para el resumen IA opcional'
+    required: false
+  metrics-path:
+    description: 'Ruta donde persistir el informe de clasificación de autoría (metrics.json)'
+    required: false
+    default: 'metrics.json'
 
 outputs:
   review-status:
-    description: 'Resultado del análisis de la entrega (passed, warning, failed)'
+    description: 'Resultado del análisis de la entrega (passed, warning, failed, skipped)'
   metrics-summary:
     description: 'Resumen en formato JSON de las métricas extraídas'
+  quality-status:
+    description: 'Resultado del análisis de calidad (passed, warning, failed, skipped)'
+  quality-summary:
+    description: 'Resumen en formato JSON del análisis de calidad'
 
 runs:
   using: 'node20'

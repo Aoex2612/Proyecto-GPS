@@ -9,6 +9,13 @@ yarn-error.log*
 # Cobertura de pruebas
 coverage/
 
+# Artefactos de SonarQube y reportes de calidad
+.scannerwork/
+quality-report.json
+
+# Informe del motor de integración continua (HU01-T5)
+ci-report.json
+
 # Entornos y secretos
 .env
 .env.local
@@ -21,3 +28,5 @@ coverage/
 # Compilados de distribución
 # dist/ se empaquetará con npm run build para las releases de la Action
 dist/
+opencode.json
+.env
