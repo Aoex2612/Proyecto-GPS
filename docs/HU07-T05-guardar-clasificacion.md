@@ -125,23 +125,23 @@ loadClassification()  ──► análisis posteriores
 
 ## 7. Integración con el resto de tareas
 
-| Tarea que interactúa | Relación con HU07-T5                                                                                        |
-| -------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **HU07-T3** (JS/CJ)  | Produce el informe base (`delivery`, `authorship`, `verdict`, `thresholdAi`, identidades y contribuciones). |
-| **HU07-T4** (AZ/JS)  | Aporta `unknownReview`, que se persiste tal cual cuando existe.                                             |
-| **HU01-T1** (JG/CJ)  | Define `metrics.json` como artefacto del análisis.                                                          |
-| **HU01-T5** (JG)     | Invocará `saveClassification` al cerrar la fase `analysis`.                                                 |
-| **HU01-T6** (PG/GG)  | Puede leer el registro para construir el reporte de la PR.                                                  |
-| **HU06**             | Reutilizará los registros guardados para el histórico y las métricas.                                       |
+| Tarea que interactúa         | Relación con HU07-T5                                                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **HU07-T3** (JS/CJ)          | Produce el informe base (`delivery`, `authorship`, `verdict`, `thresholdAi`, identidades y contribuciones).               |
+| **HU07-T4** (AZ/JS)          | Aporta `unknownReview`, que se persiste tal cual cuando existe.                                                           |
+| **HU01-T1** (JG/CJ)          | Define `metrics.json` como artefacto del análisis.                                                                        |
+| **HU01-T5 / `src/index.js`** | `src/index.js` invoca automáticamente `saveClassification` en cada ejecución (ruta configurable mediante `metrics-path`). |
+| **HU01-T6** (PG/GG)          | Puede leer el registro para construir el reporte de la PR.                                                                |
+| **HU06**                     | Reutilizará los registros guardados para el histórico y las métricas.                                                     |
 
 ## 8. Estimación y tiempos (ClickUp)
 
-| Actividad  | Estimación | Real                            |
-| ---------- | ---------- | ------------------------------- |
-| Desarrollo | 1,75 h     | 1,75 h                          |
-| Pruebas    | 0,75 h     | 0,75 h                          |
-| Revisión   | 0,5 h      | -                               |
-| **Total**  | **3,0 h**  | **2,5 h** (a falta de revisión) |
+| Actividad  | Estimación | Real                                       |
+| ---------- | ---------- | ------------------------------------------ |
+| Desarrollo | 1,75 h     | 1,75 h                                     |
+| Pruebas    | 0,75 h     | 0,75 h                                     |
+| Revisión   | 0,5 h      | Completada (PR fusionada)                  |
+| **Total**  | **3,0 h**  | **2,5 h** (revisión sin horas registradas) |
 
 ## 9. Criterios de aceptación cubiertos
 

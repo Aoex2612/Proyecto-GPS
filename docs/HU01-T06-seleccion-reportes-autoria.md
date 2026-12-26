@@ -125,7 +125,7 @@ Construye el payload completo para pasar a `notifyPullRequest`:
 
 ```javascript
 const payload = buildEnrichedReport(result, {
-  owner: 'Aocx2612',
+  owner: 'Aoex2612',
   repo: 'Proyecto-GPS',
   pullNumber: 16,
 });
@@ -143,12 +143,12 @@ const payload = buildEnrichedReport(result, {
 
 ## 6. Estimación y Tiempos (ClickUp)
 
-| Actividad                    | Estimación (Planificación P4) |   Real    |                    Estado                    |
-| :--------------------------- | :---------------------------: | :-------: | :------------------------------------------: |
-| **Desarrollo**               |             1,5 h             |   1,5 h   |                ✅ Completado                 |
-| **Pruebas (TDD)**            |             1,0 h             |   1,0 h   | ✅ Completado (24 tests unitarios dedicados) |
-| **Revisión (Germán Peláez)** |             0,5 h             |     -     |         ⏳ Pendiente de Pull Request         |
-| **Total**                    |           **3,0 h**           | **2,5 h** |      _(A falta de revisión por pares)_       |
+| Actividad                    | Estimación (Planificación P4) |   Real    |                     Estado                     |
+| :--------------------------- | :---------------------------: | :-------: | :--------------------------------------------: |
+| **Desarrollo**               |             1,5 h             |   1,5 h   |                 ✅ Completado                  |
+| **Pruebas (TDD)**            |             1,0 h             |   1,0 h   |  ✅ Completado (24 tests unitarios dedicados)  |
+| **Revisión (Germán Peláez)** |             0,5 h             |     -     |          ✅ Completado (PR fusionada)          |
+| **Total**                    |           **3,0 h**           | **2,5 h** | ✅ Completado (revisión sin horas registradas) |
 
 ## 7. Criterios de Aceptación Cubiertos
 
