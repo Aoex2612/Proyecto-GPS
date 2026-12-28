@@ -64,14 +64,15 @@ src/quality/cli.js ──────────────► quality-report.
 Artefacto de Actions + salida del análisis
 ```
 
-El módulo se compone de tres piezas:
+El módulo se compone de cinco piezas:
 
-| Módulo                 | Responsabilidad                                                     |
-| ---------------------- | ------------------------------------------------------------------- |
-| `sonar-client.js`      | Llamadas HTTP de solo lectura, autenticación, timeout y reintentos. |
-| `quality-evaluator.js` | Normalización de medidas, aplicación de umbrales y estado final.    |
-| `index.js`             | Fachada `analyzeQuality(config)` tolerante a fallos.                |
-| `cli.js`               | Lectura del entorno, escritura del reporte y código de salida.      |
+| Módulo                 | Responsabilidad                                                              |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `sonar-client.js`      | Llamadas HTTP de solo lectura, autenticación, timeout y reintentos.          |
+| `quality-evaluator.js` | Normalización de medidas, aplicación de umbrales y estado final.             |
+| `ai-summary.js`        | Resumen explicativo opcional en español vía SDK `openai` (P11).              |
+| `index.js`             | Fachada `analyzeQuality(config)` tolerante a fallos.                         |
+| `cli.js`               | Lectura del entorno, resumen IA opcional, escritura del reporte y exit code. |
 
 ## 4. Métricas extraídas
 
@@ -124,17 +125,20 @@ justifica por qué se ha bloqueado o advertido.
 
 ### Inputs de la Action
 
-| Input                         | Por defecto             | Descripción                                  |
-| ----------------------------- | ----------------------- | -------------------------------------------- |
-| `sonar-enabled`               | `false`                 | Activa el análisis de calidad.               |
-| `sonar-token`                 | —                       | Token de SonarCloud (usar un secreto).       |
-| `sonar-host-url`              | `https://sonarcloud.io` | URL del servidor Sonar.                      |
-| `sonar-project-key`           | `owner_repo`            | Project key de SonarCloud.                   |
-| `sonar-min-coverage`          | `80`                    | Cobertura mínima exigida (%).                |
-| `sonar-max-complexity`        | vacío                   | Complejidad ciclomática máxima.              |
-| `sonar-max-duplication`       | `3`                     | Duplicación máxima permitida (%).            |
-| `sonar-quality-gate-required` | `true`                  | Si el Quality Gate `ERROR` bloquea.          |
-| `fail-on-quality-gate`        | `true`                  | Si la Action falla cuando el análisis falla. |
+| Input                         | Por defecto             | Descripción                                                 |
+| ----------------------------- | ----------------------- | ----------------------------------------------------------- |
+| `sonar-enabled`               | `false`                 | Activa el análisis de calidad.                              |
+| `sonar-token`                 | —                       | Token de SonarCloud (usar un secreto).                      |
+| `sonar-host-url`              | `https://sonarcloud.io` | URL del servidor Sonar.                                     |
+| `sonar-project-key`           | `owner_repo`            | Project key de SonarCloud.                                  |
+| `sonar-min-coverage`          | `80`                    | Cobertura mínima exigida (%).                               |
+| `sonar-max-complexity`        | vacío                   | Complejidad ciclomática máxima.                             |
+| `sonar-max-duplication`       | `3`                     | Duplicación máxima permitida (%).                           |
+| `sonar-quality-gate-required` | `true`                  | Si el Quality Gate `ERROR` bloquea.                         |
+| `fail-on-quality-gate`        | `true`                  | Si la Action falla cuando el análisis falla.                |
+| `ai-api-key`                  | —                       | Clave API opcional para el resumen IA del informe (P11).    |
+| `ai-model`                    | `gemini-3.5-flash-lite` | Modelo IA opcional para el resumen del informe.             |
+| `ai-base-url`                 | Endpoint Gemini OpenAI  | URL base compatible con OpenAI para el resumen IA opcional. |
 
 ### Variables de entorno del CLI
 
@@ -143,11 +147,16 @@ justifica por qué se ha bloqueado o advertido.
 `SONAR_QUALITY_GATE_REQUIRED`, `SONAR_FAIL_ON_QUALITY_GATE` y
 `SONAR_REPORT_PATH`.
 
+Para el resumen IA opcional (P11): `AI_API_KEY` (o `GEMINI_API_KEY`),
+`AI_BASE_URL`, `AI_MODEL` y `AI_PROMPT_VERSION`.
+
 ### `sonar-project.properties`
 
 El fichero incluido en la raíz define el project key, la organización, las
-fuentes, las pruebas, la ruta de cobertura y las exclusiones. Si la organización
-de SonarCloud no es `aoex2612`, debe ajustarse antes del primer análisis.
+fuentes, las pruebas, la ruta de cobertura, las exclusiones y
+`sonar.qualitygate.wait=true` para asegurar que el escaneo termina antes de
+consultar la API. Si la organización de SonarCloud no es `aoex2612`, debe
+ajustarse antes del primer análisis.
 
 ## 7. Integración en CI
 
@@ -162,7 +171,7 @@ El job `quality` de `.github/workflows/ci.yml`:
    disponible en `steps.if`).
 5. Lanza `SonarSource/sonarqube-scan-action` con `SONAR_TOKEN` y
    `SONAR_HOST_URL=https://sonarcloud.io` solo si el secreto existe.
-6. Ejecuta `node src/quality/cli.js` para generar `quality-report.json`.
+6. Ejecuta `node src/quality/cli.js` (con `AI_API_KEY: ${{ secrets.GEMINI_API_KEY }}` para adjuntar el resumen IA opcional si existe secreto) para generar `quality-report.json`.
 7. Publica el informe como artefacto `quality-report`.
 
 En PRs de fork no hay secretos disponibles: el job se omite y no se rompe el
@@ -218,7 +227,8 @@ Se implementaron primero las pruebas y después el código de producción:
 | `quality-evaluator.test.js`  | Normalización, umbrales, precedencia de estados e issues.                     |
 | `sonar-client.test.js`       | Auth, endpoints, timeout, 401, 404, 429, JSON inválido y redacción.           |
 | `analyze-quality.test.js`    | Modos deshabilitado/sin token/sin project key, gate OK/WARN/ERROR y umbrales. |
-| `cli.test.js`                | Parseo del entorno, escritura del reporte y códigos de salida.                |
+| `cli.test.js`                | Parseo del entorno, escritura del reporte, resumen IA y códigos de salida.    |
+| `ai-summary.test.js`         | Validación de entrada, prompts, cliente `openai` simulado y redacción (P11).  |
 | `action-integration.test.js` | Integración en `src/index.js`: outputs, bloqueo y degradación a `skipped`.    |
 
 Comandos de verificación:

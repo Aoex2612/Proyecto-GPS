@@ -235,23 +235,26 @@ completo se publica como `ci-report.json`.
 
 ## 8. Integración en el workflow
 
-El workflow `.github/workflows/ci.yml` mantiene los jobs existentes y añade el
-gate del ciclo de vida:
+El workflow `.github/workflows/ci.yml` orquesta actualmente cuatro jobs:
 
-| Job         | Fase del contrato | Qué ejecuta                                                  |
-| ----------- | ----------------- | ------------------------------------------------------------ |
-| `validate`  | `analysis`        | `npm ci`, ESLint y tests unitarios.                          |
-| `quality`   | `analysis`        | Tests con cobertura, SonarCloud y `quality-report.json`.     |
-| `lifecycle` | `reporting`       | Motor de CI, autoría (HU01-T3), triggers y `ci-report.json`. |
+| Job         | Fase del contrato | Qué ejecuta                                                                             |
+| ----------- | ----------------- | --------------------------------------------------------------------------------------- |
+| `validate`  | `analysis`        | `npm ci`, ESLint y tests unitarios.                                                     |
+| `quality`   | `analysis`        | Tests con cobertura, SonarCloud, resumen IA opcional y `quality-report.json`.           |
+| `lifecycle` | `reporting`       | Motor de CI, autoría (HU01-T3), triggers y `ci-report.json`.                            |
+| `e2e`       | Verificación E2E  | Compilación (`npm run build`) y 2 pasadas reales de `uses: ./` bajo etiqueta `run-e2e`. |
 
 Características del workflow:
 
 - `concurrency` por PR o rama con `cancel-in-progress: true`.
-- `timeout-minutes: 10` en los tres jobs.
+- `timeout-minutes: 10` en todos los jobs.
+- El evento `pull_request` incluye también `labeled` para disparar `e2e` al añadir `run-e2e`; el motor `lifecycle` reconoce que `labeled` no forma parte de `TRIGGER_EVENTS` y sale en estado `skipped` (código `0`) sin fallar.
 - El gate `lifecycle` se ejecuta después de `validate` y `quality`, y sigue
   funcionando aunque `quality` se omita en PRs de fork.
-- `CI_ANALYZE_AUTHORSHIP=true` activa la descarga de commits con
-  `GITHUB_TOKEN` y la ejecución de `detectAuthorship`.
+- `CI_ANALYZE_AUTHORSHIP=true` activa la descarga y enriquecimiento de commits
+  (`pulls.listCommits` / `repos.listCommits` + `repos.getCommit` para obtener
+  `files` y contabilizar líneas añadidas) con `GITHUB_TOKEN` y la ejecución de
+  `detectAuthorship`.
 - El informe se publica como artefacto `ci-lifecycle-report`.
 - El resumen se añade al **job summary** mediante `GITHUB_STEP_SUMMARY`,
   incluyendo el recuento de aportaciones humanas, asistidas y desconocidas.
@@ -292,7 +295,8 @@ const report = await runLifecycle({
 ## 10. Seguridad
 
 - El motor no ejecuta comandos con contenido de la PR. El handler de autoría
-  solo realiza llamadas de lectura (`pulls.listCommits` o `repos.listCommits`).
+  solo realiza llamadas de lectura (`pulls.listCommits` o `repos.listCommits`,
+  y `repos.getCommit` para enriquecer `files` y contabilizar líneas).
 - Los tokens se reciben en el entorno o en los inputs de la Action y nunca se
   incluyen en el informe. `GITHUB_TOKEN` se usa únicamente para autenticar el
   cliente de Octokit.
@@ -391,11 +395,11 @@ Variables admitidas: `GITHUB_EVENT_NAME`, `GITHUB_EVENT_PATH`,
 
 ## 16. Estimación (ClickUp)
 
-| Actividad  | Estimación | Real  |
-| ---------- | ---------- | ----- |
-| Desarrollo | 2,0 h      | 2,0 h |
-| Pruebas    | 1,5 h      | 1,5 h |
-| Revisión   | 0,5 h      | -     |
+| Actividad  | Estimación | Real                      |
+| ---------- | ---------- | ------------------------- |
+| Desarrollo | 2,0 h      | 2,0 h                     |
+| Pruebas    | 1,5 h      | 1,5 h                     |
+| Revisión   | 0,5 h      | Completada (PR fusionada) |
 
 ## 17. Referencias
 

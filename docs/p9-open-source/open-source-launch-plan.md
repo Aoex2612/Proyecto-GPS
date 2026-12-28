@@ -2,7 +2,7 @@
 
 **Proyecto:** ai-authorship-qa-action (GitHub Action para auditoría de autoría y calidad en PRs)  
 **Asignatura:** Gestión de Proyectos Software (Universidad de Málaga)  
-**Equipo Completo:** Candela Marco, Jesús Cañete, Félix Jiménez, Germán Peláez, Ángel López, Alejandro Jesús Ortiz, Jorge Torres y Pablo García  
+**Equipo Completo:** Candela Marco, Jesús Cañete, Félix Jiménez, Germán Peláez, Ángel López, Alejandro Jesús Ortiz, Jorge Torres y Pablo García
 
 ---
 
@@ -39,18 +39,21 @@ Al contrastar los entregables de los cuatro subequipos se detectaron cinco tensi
 ## 3. Roadmap de Apertura del Proyecto
 
 Fase 1: Antes de Publicar
+
 - Anonimizar los correos electrónicos del historial hacia alias genéricos de GitHub.
 - Añadir el archivo LICENSE oficial con el texto de la Licencia MIT.
 - Incorporar el archivo CODEOWNERS, las plantillas de incidencias y la guía CONTRIBUTING.md.
 - Configurar la compilación automática con la herramienta ncc para generar el archivo dist/index.js.
 
 Fase 2: Primera Publicación
+
 - Publicar la versión inicial v1.0.0 y vincular la etiqueta flotante v1.
 - Publicar la ficha oficial de la acción en el GitHub Marketplace con descripciones y ejemplos claros.
 - Abrir el espacio de debate en GitHub Discussions con categorías de preguntas, ideas y anuncios.
 - Crear y etiquetar públicamente las tres tareas sencillas para principiantes.
 
 Fase 3: Después de Publicar
+
 - Operar los turnos rotatorios de atención semanal para garantizar respuesta en menos de 48 horas.
 - Revisar y fusionar las propuestas de cambio respetando la asignación de propietarios por submódulo.
 - Supervisar semanalmente la seguridad de dependencias con Dependabot.
@@ -91,3 +94,12 @@ Fase 3: Después de Publicar
 
 - Pregunta 4: ¿Qué podría provocar que el proyecto fracasara aunque el código estuviese disponible públicamente?  
   Respuesta: La desatención y falta de mantenimiento tras finalizar el curso universitario, una dificultad excesiva para poner en marcha la acción en repositorios externos, la exigencia de servicios de pago como SonarCloud para tareas básicas, o la falta de respuesta a los reportes de los usuarios externos.
+
+---
+
+## 6. Estado al Cierre del Proyecto (Actualización)
+
+Al cierre de la asignatura (tras P10, P11 y la integración final de `src/index.js` y el job `e2e` con `uses: ./`), conviene matizar la respuesta de la Actividad 4:
+
+- **Para pruebas y primera versión _beta / pre-release_:** **sí es viable** empaquetar `dist/index.js` (`npm run build`) y publicar una primera _pre-release_ funcional, dado que la Action cuenta con 24 suites / 396 pruebas (95,12 % cobertura), modo autónomo sin SonarCloud (`sonar-enabled: 'false'`) y verificación E2E real en GitHub Actions.
+- **Para apertura completa a contribuciones externas:** siguen pendientes las tareas de la **Fase 1** del roadmap (`LICENSE`, `CONTRIBUTING.md`, `CODEOWNERS`, plantillas de incidencias y purga del historial de `daily-scrum` y correos de alumnos).

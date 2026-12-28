@@ -69,12 +69,12 @@ Informe del Motor de CI (ci-report.json / runLifecycle)
 
 ## 5. Estimación y Tiempos (ClickUp)
 
-| Actividad                      | Estimación (Planificación P4) |   Real    |                    Estado                    |
-| :----------------------------- | :---------------------------: | :-------: | :------------------------------------------: |
-| **Desarrollo**                 |             0,5 h             |   0,5 h   |                ✅ Completado                 |
-| **Pruebas (TDD)**              |             1,0 h             |   1,0 h   | ✅ Completado (13 tests unitarios dedicados) |
-| **Revisión (Alejandro Ortiz)** |             0,5 h             |     -     |         ⏳ Pendiente de Pull Request         |
-| **Total**                      |           **2,0 h**           | **1,5 h** |      _(A falta de revisión por pares)_       |
+| Actividad                      | Estimación (Planificación P4) |   Real    |                     Estado                     |
+| :----------------------------- | :---------------------------: | :-------: | :--------------------------------------------: |
+| **Desarrollo**                 |             0,5 h             |   0,5 h   |                 ✅ Completado                  |
+| **Pruebas (TDD)**              |             1,0 h             |   1,0 h   |  ✅ Completado (13 tests unitarios dedicados)  |
+| **Revisión (Alejandro Ortiz)** |             0,5 h             |     -     |          ✅ Completado (PR fusionada)          |
+| **Total**                      |           **2,0 h**           | **1,5 h** | ✅ Completado (revisión sin horas registradas) |
 
 ## 6. Referencias
 
