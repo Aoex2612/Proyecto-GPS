@@ -26,7 +26,7 @@ ci-report.json
 .idea/
 
 # Compilados de distribución
-# dist/ se empaquetará con npm run build para las releases de la Action
-dist/
+# dist/index.js se versiona con `npm run build` para que la GitHub Action funcione desde releases/tags
+dist/*.map
+dist/sourcemap-register.js
 opencode.json
-.env

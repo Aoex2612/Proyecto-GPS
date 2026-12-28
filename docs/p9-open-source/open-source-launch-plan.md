@@ -101,5 +101,5 @@ Fase 3: Después de Publicar
 
 Al cierre de la asignatura (tras P10, P11 y la integración final de `src/index.js` y el job `e2e` con `uses: ./`), conviene matizar la respuesta de la Actividad 4:
 
-- **Para pruebas y primera versión _beta / pre-release_:** **sí es viable** empaquetar `dist/index.js` (`npm run build`) y publicar una primera _pre-release_ funcional, dado que la Action cuenta con 24 suites / 396 pruebas (95,12 % cobertura), modo autónomo sin SonarCloud (`sonar-enabled: 'false'`) y verificación E2E real en GitHub Actions.
-- **Para apertura completa a contribuciones externas:** siguen pendientes las tareas de la **Fase 1** del roadmap (`LICENSE`, `CONTRIBUTING.md`, `CODEOWNERS`, plantillas de incidencias y purga del historial de `daily-scrum` y correos de alumnos).
+- **Para pruebas y primera versión _beta / pre-release_ (`v1.0.0-beta.1`):** **sí está lista**, con `dist/index.js` empaquetado, `branding` en `action.yml`, fichero `LICENSE` (MIT), 24 suites / 396 pruebas (95,12 % cobertura), modo autónomo sin SonarCloud (`sonar-enabled: 'false'`) y verificación E2E real en GitHub Actions.
+- **Para apertura completa a contribuciones externas:** siguen pendientes los elementos comunitarios y de higienización de la **Fase 1** del roadmap (`CONTRIBUTING.md`, `CODEOWNERS`, plantillas de incidencias y purga del historial de `daily-scrum` y correos de alumnos).

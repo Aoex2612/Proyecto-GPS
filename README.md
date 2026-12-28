@@ -9,7 +9,7 @@
 - **Madurez:** beta funcional integrada de extremo a extremo (cierre de Sprint 1 + Prácticas P9, P10 y P11).
 - **Flujo completo en `src/index.js` y `action.yml`:** análisis de autoría de commits y líneas, persistencia versionada en `metrics.json`, consulta opcional de métricas y Quality Gate en SonarCloud, resumen opcional en lenguaje natural mediante IA (SDK `openai`, compatible con Gemini y otros proveedores) y publicación/actualización idempotente del informe en la Pull Request.
 - **Verificación automatizada:** **24 suites / 396 pruebas** en Jest pasando al 100 % (~95 % de cobertura de sentencias y líneas), ESLint, SonarCloud, motor de ciclo de vida (`lifecycle`) y pruebas E2E bajo demanda con `uses: ./` (`run-e2e`).
-- **Disponibilidad y apertura:** la Action está lista funcionalmente para probarse y empaquetarse como una primera versión _beta / pre-release_ (`npm run build` → `dist/index.js`). Los requisitos previos para abrirla a contribuciones externas (fichero `LICENSE`, `CONTRIBUTING.md`, `CODEOWNERS`, plantillas de issues y limpieza del historial de `daily-scrum` y correos) se recogen en el [plan de apertura Open Source](docs/p9-open-source/open-source-launch-plan.md).
+- **Disponibilidad y apertura:** la Action incluye ya el artefacto empaquetado (`dist/index.js`) y la licencia oficial ([`LICENSE`](LICENSE), MIT), lista para probarse mediante la _beta / pre-release_ (`v1.0.0-beta.1`). Los requisitos previos restantes para abrirla a contribuciones externas (`CONTRIBUTING.md`, `CODEOWNERS`, plantillas de issues y limpieza del historial de `daily-scrum` y correos) se recogen en el [plan de apertura Open Source](docs/p9-open-source/open-source-launch-plan.md).
 
 ---
 
@@ -55,7 +55,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Auditar autoría de la PR
-        uses: Aoex2612/Proyecto-GPS@v1 # o uses: ./ en pruebas locales/E2E
+        uses: Aoex2612/Proyecto-GPS@v1.0.0-beta.1 # Versión beta (o uses: ./ en pruebas E2E)
         with:
           # Usa por defecto el GITHUB_TOKEN automático (${{ github.token }}); no hace falta configurarlo.
           # Opcional: github-token: ${{ secrets.MI_TOKEN_PROPIO }}
@@ -79,7 +79,7 @@ jobs:
     GITHUB_TOKEN: ${{ github.token }} # Token automático de GitHub Actions (sin configuración)
 
 - name: Auditar autoría, calidad y resumen IA
-  uses: Aoex2612/Proyecto-GPS@v1
+  uses: Aoex2612/Proyecto-GPS@v1.0.0-beta.1
   with:
     # Por defecto usa GITHUB_TOKEN (${{ github.token }}). Puedes indicar tu propio token en github-token si lo necesitas.
     threshold-ai: '50'
@@ -306,7 +306,9 @@ Una tarea solo se considera **terminada** si cumple:
 │   ├── p11/                       # P11: Integración del resumen de calidad con IA (Actividades 1–5)
 │   └── *.md                       # Diseño y verificación técnica por HU / tarea (Sprint 1)
 ├── tests/                         # 24 suites / 396 pruebas unitarias y de integración (Jest)
-├── action.yml                     # Manifiesto de inputs, outputs y runtime (node20)
+├── action.yml                     # Manifiesto de inputs, outputs, branding y runtime (node20)
+├── dist/                          # Artefacto compilado con @vercel/ncc para releases/tags
+├── LICENSE                        # Licencia MIT del proyecto
 ├── sonar-project.properties       # Configuración de SonarCloud (incluye qualitygate.wait=true)
 ├── package.json                   # Dependencias (@actions/core, @actions/github, openai) y scripts
 ├── .eslintrc.json                 # Reglas de linter
