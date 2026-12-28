@@ -2,6 +2,10 @@ name: 'AI Authorship & Quality Gate Action'
 description: 'Auditoría automatizada de autoría (humana vs. IA) y control de calidad en entregas'
 author: 'Equipo Uma'
 
+branding:
+  icon: 'shield'
+  color: 'blue'
+
 inputs:
   github-token:
     description: 'Token de GitHub para autenticación y llamadas a la API (Octokit)'
